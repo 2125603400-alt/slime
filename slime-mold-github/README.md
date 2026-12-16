@@ -1,32 +1,23 @@
-# Slime moulds and their bacterial communities
+[README.md](https://github.com/user-attachments/files/36456437/README.md)
+Slime moulds and their bacterial communities
 
-**Do closely related slime moulds harbour similar bacterial communities?** This project compares a host reference tree with clusters derived from 16S rRNA gene profiles. It asks how much of the apparent similarity remains when labels can move only within the same study.
+**Do closely related slime moulds host similar bacterial communities?** The six hosts from study A cluster together in both trees, but their closest partners often differ.
 
-The analysis covers 13 libraries from two BioProjects. Project A comprises six plasmodial samples from [PRJNA600342](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA600342). Project B comprises seven fruiting-body samples from [PRJNA641140](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA641140). Host group, study and sampling context coincide. A match between trees alone cannot establish a host effect.
+<img width="1040" height="692" alt="image" src="https://github.com/user-attachments/assets/fc59ae46-4fb5-44c0-83f0-24d9a8f88e45" />
 
-```mermaid
-flowchart TD
-    A["Paired reads by project"] --> B["01 · DADA2 and SILVA"]
-    B --> C["02 · Community profiles"]
-    S["Saved checkpoints"] --> C
-    C --> D["Bray–Curtis distances and clustering"]
-    H["Host reference tree"] --> E["03 · Restricted permutation tests"]
-    D --> E
-    D --> F["04 · Composition, NMDS and trees"]
-    E --> G["Tables and summary in report/"]
-    F --> I["Three PNG files in figures/"]
-    H --> J["05 · Optional unrestricted test"]
-    D --> J
-    J --> G
-    K["Archived 18S bootstrap trees"] --> L["06 · Optional support check"]
-    L --> G
-```
+
+**Follow sample 07.** On the host tree, *Dictyostelium citrinum* (07) pairs with *D. discoideum* (08). Its bacterial community clusters first with *Dictyostelium* sp. (09). Samples 07 and 09 were collected at the same site, so local conditions could also contribute to their similarity.
+
+**Across all 13 samples**, the trees showed no stronger agreement than expected when labels were shuffled within each study (CID = 0.605, exact *p* = 0.620). Branches show grouping only. Their lengths do not measure genetic distance.
+
+Study A comprises six plasmodial samples from [PRJNA600342](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA600342). Study B comprises seven fruiting-body samples from [PRJNA641140](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA641140). Host group and study coincide, which limits our ability to separate host effects from differences in sampling and sequencing.
 
 ## Repository layout
 
 ```text
 .
 ├── README.md
+├── host-community.svg    Comparison shown above
 ├── script/
 │   ├── 01_reads.R       Check paired inputs or rebuild sequence tables
 │   ├── 02_community.R   Calculate diversity, distances and trees
@@ -40,7 +31,7 @@ flowchart TD
 └── report/              Generated tables, summary and checkpoints
 ```
 
-Only source code, this guide and Git ignore rules are distributed. Each local directory contains a single .gitignore placeholder. Keep all research materials outside version control.
+The repository includes analysis code, this guide, its SVG illustration and Git ignore rules. Each local directory contains a single .gitignore placeholder. Keep all research materials outside version control.
 
 ## Before running
 
@@ -117,4 +108,4 @@ Step 05 uses four workers and can take several minutes. It writes **report/globa
 
 Clustering information distance (CID) decreases as the two unrooted trees share more information. The code matches internal splits by maximising mutual information and counts ties within a tolerance of 1e-10. Each exact probability divides the number of distances at or below the observed value by the number of permissible assignments.
 
-Use **20_counts_ward.D2** in **report/tests.csv** for the main within-project comparison. **A_and_B_by_site** further limits exchanges in B to samples from the same site. The unrestricted test lets labels cross projects, so it can also detect separation between studies. These tests answer different questions.
+Use **20_counts_ward.D2** in **report/tests.csv** for the main within-project comparison. **A_and_B_by_site** further limits exchanges in B to samples from the same site. The unrestricted test lets labels cross projects, so it can also detect separation between studies. These tests answer different questions
