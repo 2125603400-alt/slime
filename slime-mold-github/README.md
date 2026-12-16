@@ -3,7 +3,7 @@ Slime moulds and their bacterial communities
 
 **Do closely related slime moulds host similar bacterial communities?** The six hosts from study A cluster together in both trees, but their closest partners often differ.
 
-<img width="1040" height="692" alt="image" src="https://github.com/user-attachments/assets/fc59ae46-4fb5-44c0-83f0-24d9a8f88e45" />
+<img width="1000" height="758" alt="download" src="https://github.com/user-attachments/assets/38764606-2d63-459f-a3c9-eb23adda62c5" />
 
 
 **Follow sample 07.** On the host tree, *Dictyostelium citrinum* (07) pairs with *D. discoideum* (08). Its bacterial community clusters first with *Dictyostelium* sp. (09). Samples 07 and 09 were collected at the same site, so local conditions could also contribute to their similarity.
