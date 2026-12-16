@@ -1,20 +1,17 @@
-[README.md](https://github.com/user-attachments/files/36456437/README.md)
 Slime moulds and their bacterial communities
 
-**Do closely related slime moulds host similar bacterial communities?** The six hosts from study A cluster together in both trees, but their closest partners often differ.
+Do closely related slime moulds host similar bacterial communities? Across the two trees, the six hosts from study A stay grouped together, though their nearest neighbours often differ.
 
-<img width="1000" height="758" alt="download" src="https://github.com/user-attachments/assets/38764606-2d63-459f-a3c9-eb23adda62c5" />
+<img width="1000" height="758" alt="download" src="https://github.com/user-attachments/assets/3594c2b8-4e79-40d5-83ea-e307dba4f86d" />
 
+Follow sample 07. On the host tree, Dictyostelium citrinum (07) pairs with D. discoideum (08), while its bacterial community clusters first with Dictyostelium sp. (09). Samples 07 and 09 came from the same site, pointing to a local environmental effect.
 
-**Follow sample 07.** On the host tree, *Dictyostelium citrinum* (07) pairs with *D. discoideum* (08). Its bacterial community clusters first with *Dictyostelium* sp. (09). Samples 07 and 09 were collected at the same site, so local conditions could also contribute to their similarity.
+Across all 13 samples, within-study label permutations showed no stronger agreement than chance (CID = 0.605, exact p = 0.620). Branch lengths only show tree hierarchy, not genetic distance.
 
-**Across all 13 samples**, the trees showed no stronger agreement than expected when labels were shuffled within each study (CID = 0.605, exact *p* = 0.620). Branches show grouping only. Their lengths do not measure genetic distance.
+Study A covers six plasmodial libraries from PRJNA600342, and study B covers seven fruiting-body libraries from PRJNA641140. Because host clade, life stage, collection site, and sequencing setup all differ between the two studies, host effects are confounded with study differences.
 
-Study A comprises six plasmodial samples from [PRJNA600342](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA600342). Study B comprises seven fruiting-body samples from [PRJNA641140](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA641140). Host group and study coincide, which limits our ability to separate host effects from differences in sampling and sequencing.
+Repository layout
 
-## Repository layout
-
-```text
 .
 ├── README.md
 ├── host-community.svg    Comparison shown above
@@ -29,83 +26,107 @@ Study A comprises six plasmodial samples from [PRJNA600342](https://www.ncbi.nlm
 ├── data/                Local inputs
 ├── figures/             Generated graphics
 └── report/              Generated tables, summary and checkpoints
-```
 
-The repository includes analysis code, this guide, its SVG illustration and Git ignore rules. Each local directory contains a single .gitignore placeholder. Keep all research materials outside version control.
+This repo contains the analysis scripts, this README, the SVG diagram, and .gitignore files. Local folders (data/, figures/, report/) each have a .gitignore placeholder so raw data and outputs stay out of git.
 
-## Before running
+Before running
 
-Use R with **ape** and **vegan**, plus **dada2** from Bioconductor for step 01. Use Python 3.10 or later with **NumPy** and **SciPy**. The checkpoint analysis was run with R 4.4.3, ape 5.8-1, vegan 2.7-3, Python 3.12, NumPy 2.3.5 and SciPy 1.18.1. Run commands from the repository root with Rscript and python on your PATH.
+You will need R with ape and vegan (plus dada2 from Bioconductor if running step 01), and Python 3.10+ with NumPy and SciPy. I ran the checkpoint analysis with R 4.4.3, ape 5.8-1, vegan 2.7-3, Python 3.12, NumPy 2.3.5, and SciPy 1.18.1. Run all commands from the repo root with Rscript and python on your PATH.
 
-Both routes require the following local files. Obtain the project-specific sample key and host topology separately from the study author. BioProject downloads alone do not specify the selected subset or its mapping to the host tree.
+Both routes expect two local files that are not part of the BioProject downloads—ask the author for the sample key and host tree for this subset:
 
-| Local path | Required format |
-| --- | --- |
-| data/samples.csv | UTF-8 CSV with headers **ID, SRR, host, family, project, BioSample, location**. Use unique run accessions. IDs 1–6 belong to A and 7–13 to B. Keep the original ID mapping because sensitivity tests refer to specific tips. Quote fields containing commas. Identical location strings define a site in B. |
-| data/host.nwk | One rooted Newick topology ending in a semicolon. Use integer tips 1 through 13 without leading zeros, branch lengths, internal labels or comments. The two root subtrees must separate A and B. |
+Local path
 
-The host topology is a taxonomic hypothesis informed by a separate eight-reference 18S analysis. It does not represent a sequence-based inference for all 13 samples. The archive records which samples were used. The original rationale for choosing individual replicates remains uncertain.
+Required format
 
-## Run the analysis
+data/samples.csv
 
-Choose **one** input route, then continue with the common steps. Use a fresh working copy for each run to avoid retaining outputs from an earlier analysis.
+UTF-8 CSV with headers ID, SRR, host, family, project, BioSample, location. Run accessions must be unique. IDs 1–6 are study A; 7–13 are study B. Keep the original IDs since sensitivity checks target specific tips. Quote strings with commas. Matching location strings in B define a site.
 
-### Route A · Start with reads
+data/host.nwk
 
-Place both mates of each selected run in **data/raw/** using the accession followed by **_1.fastq.gz** and **_2.fastq.gz**. Place the SILVA NR99 v138.2 DADA2 training set (silva_nr99_v138.2_toGenus_trainset.fa.gz) at **data/train.fa.gz**. Check the file paths before starting the slower build.
+Single rooted Newick tree ending with ;. Use integer tips 1–13 with no leading zeros, branch lengths, internal labels, or comments. The two main branches below the root must separate A and B.
 
-```sh
+The host topology is a taxonomic tree informed by a separate eight-reference 18S analysis rather than a sequence phylogeny of all 13 samples. The archive records which runs were included, though the original selection criteria for specific replicates were not documented.
+
+Run the analysis
+
+Pick one input route below, then run the common steps. Use a clean working copy for each run so old outputs do not interfere.
+
+Route A · Start with reads
+
+Put paired FASTQ files for each selected run under data/raw/ as <ACCESSION>_1.fastq.gz and <ACCESSION>_2.fastq.gz, and save the SILVA NR99 v138.2 DADA2 training file (silva_nr99_v138.2_toGenus_trainset.fa.gz) as data/train.fa.gz. Check the paths before starting since this build takes a while.
+
 Rscript script/01_reads.R check
 Rscript script/01_reads.R build
 Rscript script/02_community.R rebuilt
-```
 
-Step 01 writes to **report/checkpoint/** and refuses to overwrite a populated directory. It processes the two amplicon regions separately. For A it compares reverse trims of 20 and 21 bases. B is held fixed. Reclassification can vary with software and reference versions. Record the versions when comparing a fresh build with archived results.
+Step 01 writes to report/checkpoint/ and stops if the folder is already populated. It processes the two amplicon datasets separately, testing 20 nt and 21 nt reverse trimming on study A while leaving study B unchanged. Taxonomy assignments can shift across software or reference versions, so record your versions if comparing against archived outputs.
 
-### Route B · Start with archived intermediates
+Route B · Start with archived intermediates
 
-Put a matched set of eight files in **data/checkpoint/**. Keep this directory separate from newly built checkpoints.
+Put these eight files in data/checkpoint/, separate from any newly built checkpoints:
 
-| Files | Contents |
-| --- | --- |
-| A20.rds, A21.rds, B.rds | Non-chimeric count matrices with run accessions as row names and full ASV sequences as column names |
-| A20.csv, A21.csv, B.csv | Tracking tables with sample, input, filtered, merged and nonchim columns |
-| tax20.rds, tax21.rds | Taxonomy matrices for the corresponding A and B combination, keyed by sequence with Phylum, Class, Order, Family and Genus columns |
+Files
 
-```sh
+Contents
+
+A20.rds, A21.rds, B.rds
+
+Non-chimeric count matrices (rows = run accessions, columns = full ASV sequences)
+
+A20.csv, A21.csv, B.csv
+
+Read-tracking tables with sample, input, filtered, merged, and nonchim columns
+
+tax20.rds, tax21.rds
+
+Taxonomy tables for the A + B combinations, keyed by ASV sequence with Phylum, Class, Order, Family, and Genus
+
 Rscript script/02_community.R saved
-```
 
-### Common steps
+Common steps
 
-```sh
 python script/03_tests.py
 Rscript script/04_figures.R
-```
 
-Open **report/summary.md** first. Trace each result through the files below.
+Check report/summary.md first, then look through the output tables and figures:
 
-| Question | Output |
-| --- | --- |
-| How many reads survived processing? | report/tracking.csv, report/trim_tracking.csv, report/summary.csv |
-| How diverse was each sample? | report/alpha.csv includes ASV and grouped diversity plus means from 100 rarefactions to the minimum depth |
-| Which taxa contributed most? | report/groups.csv, report/composition_pct.csv, report/simkaniaceae.csv and figures/01_composition.png |
-| How did the libraries cluster? | report/bray_*.csv, report/nmds.csv, report/trees.csv, figures/02_nmds.png and figures/03_trees.png |
-| How sensitive was the comparison? | report/tests.csv gives observed distance, strict lower counts, ties, assignment totals and inclusive lower-tail probabilities |
+Question
 
-The baseline uses counts, Bray–Curtis dissimilarities and Ward.D2 clustering. Average linkage, relative abundances and named genera alone provide sensitivity checks. Unassigned labels pool sequences at the nearest available higher rank. Do not interpret these pools as identified genera. Pruning removes tips from an existing tree, whereas reclustering repeats the analysis after excluding libraries.
+Output
 
-### Optional analyses
+How many reads survived processing?
 
-```sh
+report/tracking.csv, report/trim_tracking.csv, report/summary.csv
+
+How diverse was each sample?
+
+report/alpha.csv (ASV and grouped diversity, plus means over 100 rarefactions to the minimum read depth)
+
+Which taxa contributed most?
+
+report/groups.csv, report/composition_pct.csv, report/simkaniaceae.csv, figures/01_composition.png
+
+How did the libraries cluster?
+
+report/bray_*.csv, report/nmds.csv, report/trees.csv, figures/02_nmds.png, figures/03_trees.png
+
+How sensitive was the comparison?
+
+report/tests.csv (observed CID, strict lower counts, ties, total permutations, inclusive lower-tail p values)
+
+Baseline clustering uses raw counts, Bray–Curtis dissimilarities, and Ward.D2 linkage; average linkage, relative abundances, and genus-only subsets serve as sensitivity checks. Reads without a genus assignment are pooled at the finest available higher rank rather than treated as named genera. Pruning drops tips from existing trees, whereas reclustering rebuilds trees after removing libraries.
+
+Optional analyses
+
 python script/05_global.py
 Rscript script/06_support.R
-```
 
-Step 05 uses four workers and can take several minutes. It writes **report/global.csv**. Step 06 independently reads **data/core8_fit.rds**, an archived R object whose **bs** element contains bootstrap trees with accession-labelled tips. It writes **report/support.csv**. This step recounts support on existing trees and does not infer the original reference alignment or tree.
+05_global.py uses four workers, takes a few minutes, and writes report/global.csv. 06_support.R reads data/core8_fit.rds (using its bs element of accession-labelled bootstrap trees) to tally bootstrap support on existing trees and writes report/support.csv.
 
-## Interpreting the tests
+Interpreting the tests
 
-Clustering information distance (CID) decreases as the two unrooted trees share more information. The code matches internal splits by maximising mutual information and counts ties within a tolerance of 1e-10. Each exact probability divides the number of distances at or below the observed value by the number of permissible assignments.
+Lower clustering information distance (CID) indicates higher split agreement between the two unrooted trees. The scripts match internal splits by maximizing mutual information and count ties within 1e-10; each exact p value is the proportion of allowed permutations with CID at or below the observed value.
 
-Use **20_counts_ward.D2** in **report/tests.csv** for the main within-project comparison. **A_and_B_by_site** further limits exchanges in B to samples from the same site. The unrestricted test lets labels cross projects, so it can also detect separation between studies. These tests answer different questions
+Look at 20_counts_ward.D2 in report/tests.csv for the main within-project test, and A_and_B_by_site for permutations in B restricted to the same site. The global test allows swaps across projects and therefore picks up the between-study split as well.<img width="1000" height="758" alt="download" src="https://github.com/user-attachments/assets/b7b1be79-592a-45fd-81c3-f80314078d59" />
